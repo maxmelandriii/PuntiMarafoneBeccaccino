@@ -1,6 +1,8 @@
 package com.maxmelandriii.contapuntimarafone.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -8,11 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.maxmelandriii.contapuntimarafone.ui.components.*
 import com.maxmelandriii.contapuntimarafone.domain.models.Player
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VerticalLayout(
     innerPadding: PaddingValues,
@@ -44,16 +49,14 @@ fun VerticalLayout(
     imageHeight: Dp = if (isTablet) 350.dp else 230.dp,
     buttonHeight: Dp = if (isTablet) 90.dp else 68.dp
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val isKeyboardOpen = WindowInsets.isImeVisible
+
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                top = innerPadding.calculateTopPadding(),
-                bottom = innerPadding.calculateBottomPadding()
-            ),
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // ✨ BANNER SEMPRE VISIBILE IN ALTO ✨
         Box(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             BannerPubblicitario()
         }
@@ -61,14 +64,27 @@ fun VerticalLayout(
         Column(
             modifier = Modifier
                 .weight(1f)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .widthIn(max = if (isTablet) 700.dp else 600.dp)
                 .padding(horizontal = if (isTablet) 32.dp else 0.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // --- BLOCCO 1: PUNTEGGI ---
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = if (isTablet) 16.dp else 9.dp)) {
-                WinnerBannerRow(puntiVoi = voi.punti, puntiNoi = noi.punti, customIconSize = iconSize)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = if (isKeyboardOpen && !isTablet) 4.dp else 16.dp, 
+                        bottom = if (isKeyboardOpen && !isTablet) 0.dp else if (isTablet) 16.dp else 9.dp
+                    )
+            ) {
+                // ✨ NASCONDI CORONA SE TASTIERA APERTA (SOLO PHONE) ✨
+                if (!isKeyboardOpen || isTablet) {
+                    WinnerBannerRow(puntiVoi = voi.punti, puntiNoi = noi.punti, customIconSize = iconSize)
+                }
+                
                 NameBarRow(
                     nomeNoi = noi.nomeSquad, onNomeNoiChange = onNomeNoiChange,
                     nomeVoi = voi.nomeSquad, onNomeVoiChange = onNomeVoiChange,
@@ -79,7 +95,7 @@ fun VerticalLayout(
                     puntiVoi = voi.punti,
                     fireNoi = fireNoi,
                     fireVoi = fireVoi,
-                    customFontSize = pointSize
+                    customFontSize = if (isKeyboardOpen && !isTablet) 65 else pointSize
                 )
             }
 
@@ -88,7 +104,7 @@ fun VerticalLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false) // ✨ PERMETTE ALLA CARD DI RESTRINGERSI ✨
-                    .padding(horizontal = 15.dp, vertical = 8.dp),
+                    .padding(start = 15.dp, end=15.dp, top = if(isKeyboardOpen && !isTablet)0.dp else 8.dp, bottom = 8.dp),
                 shape = getDynamicRadius(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
@@ -97,32 +113,48 @@ fun VerticalLayout(
                     InsertPointSquadRow(
                         puntiNoi = puntiInseritiNoi, onPuntiNoiChange = onPuntiNoiChange,
                         puntiVoi = puntiInseritiVoi, onPuntiVoiChange = onPuntiVoiChange,
-                        customFontSize = insertFontSize, customHeight = insertHeight
+                        customFontSize = insertFontSize, 
+                        customHeight = insertHeight
                     )
                     SwitchMaraffaRow(
                         isMaraffaNoi = isMaraffaNoi, onMaraffaNoiChange = onMaraffaNoiChange,
                         isMaraffaVoi = isMaraffaVoi, onMaraffaVoiChange = onMaraffaVoiChange,
-                        customFontSize = maraffaFontSize, customHeight = insertHeight
+                        customFontSize = maraffaFontSize, 
+                        customHeight = insertHeight
                     )
 
                     // ✨ L'IMMAGINE ORA SI RIDIMENSIONA SE LO SPAZIO SCARSEGGIA ✨
-                    CardImageRow(
-                        modifier = Modifier.weight(1f, fill = false), 
-                        customHeight = imageHeight
-                    )
+                    if (!isKeyboardOpen || isTablet) {
+                        CardImageRow(
+                            modifier = Modifier.weight(1f, fill = false),
+                            customHeight = imageHeight
+                        )
+                    }
                 }
             }
 
             // --- BLOCCO 3: COMANDI (FISSO IN FONDO) ---
             Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = 15.dp, 
+                        end = 15.dp, 
+                        bottom = if (isKeyboardOpen && !isTablet) 0.dp else 9.dp
+                    ),
                 shape = getDynamicRadius(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
                 ActionButtonsRow(
-                    onAddClick = onAddClick, onUndoClick = onUndoClick, onMenuClick = onMenuClick,
-                    customHeight = buttonHeight
+                    onAddClick = {
+                        onAddClick()
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                    },
+                    onUndoClick = onUndoClick,
+                    onMenuClick = onMenuClick,
+                    customHeight = if (isKeyboardOpen && !isTablet) 58.dp else buttonHeight
                 )
             }
         }
@@ -164,8 +196,8 @@ fun HorizontalLayout(
             .fillMaxSize()
             .widthIn(max = 1000.dp)
             .padding(
-                top = innerPadding.calculateTopPadding() + 16.dp,
-                bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                top = 16.dp,
+                bottom = 16.dp,
                 start = 24.dp,
                 end = 24.dp
             ),
@@ -195,8 +227,12 @@ fun HorizontalLayout(
 
         // --- COLONNA DESTRA: I Controlli ---
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            verticalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             BannerPubblicitario()
