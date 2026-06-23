@@ -395,7 +395,6 @@ fun PopupVictory(
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
 
-        // ✨ CONFIGURAZIONE CORIANDOLI ✨
         val party = remember {
             Party(
                 speed = 0f,
@@ -446,13 +445,12 @@ fun PopupVictory(
                         
                         Spacer(modifier = Modifier.height(16.dp))
                         
-                        // ✨ PULSANTE CONDIVIDI ✨
                         OutlinedButton(
                             onClick = {
                                 val sendIntent: Intent = Intent().apply {
                                     action = Intent.ACTION_SEND
                                     putExtra(Intent.EXTRA_TEXT, """
-                                        🏆 VITTORIA A MARAFONE! 🏆
+                                        🏆 VITTORIA A MARAFONE - BECCACCINO! 🏆
                                         
                                         Abbiamo trionfato! 
                                         🔴 $labelNoi: $puntiNoi
@@ -863,8 +861,8 @@ fun BannerPubblicitario(modifier: Modifier = Modifier) {
             factory = { context ->
                 AdView(context).apply {
                     setAdSize(AdSize.BANNER)
-                    // ✨ ID DEL BANNER DI TEST DI GOOGLE ✨
-                    adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                    // ✨ IL TUO ID BANNER REALE ✨
+                    adUnitId = "ca-app-pub-3959855960267030/1665089972"
                     loadAd(AdRequest.Builder().build())
                 }
             }

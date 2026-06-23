@@ -63,7 +63,7 @@ fun VerticalLayout(
                 .weight(1f)
                 .widthIn(max = if (isTablet) 700.dp else 600.dp)
                 .padding(horizontal = if (isTablet) 32.dp else 0.dp),
-            verticalArrangement = if (isTablet) Arrangement.spacedBy(32.dp, Alignment.CenterVertically) else Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // --- BLOCCO 1: PUNTEGGI ---
@@ -83,11 +83,12 @@ fun VerticalLayout(
                 )
             }
 
-            // --- BLOCCO 2: INSERIMENTO E MARAFFA ---
+            // --- BLOCCO 2: INSERIMENTO E MARAFFA (FLESSIBILE) ---
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 15.dp),
+                    .weight(1f, fill = false) // ✨ PERMETTE ALLA CARD DI RESTRINGERSI ✨
+                    .padding(horizontal = 15.dp, vertical = 8.dp),
                 shape = getDynamicRadius(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
@@ -104,29 +105,25 @@ fun VerticalLayout(
                         customFontSize = maraffaFontSize, customHeight = insertHeight
                     )
 
-                    val screenHeight = LocalConfiguration.current.screenHeightDp
-                    if (screenHeight > 450) {
-                        CardImageRow(
-                            modifier = Modifier.heightIn(max = imageHeight),
-                            customHeight = imageHeight
-                        )
-                    }
+                    // ✨ L'IMMAGINE ORA SI RIDIMENSIONA SE LO SPAZIO SCARSEGGIA ✨
+                    CardImageRow(
+                        modifier = Modifier.weight(1f, fill = false), 
+                        customHeight = imageHeight
+                    )
                 }
             }
 
-            // --- BLOCCO 3: COMANDI ---
+            // --- BLOCCO 3: COMANDI (FISSO IN FONDO) ---
             Card(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
                 shape = getDynamicRadius(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    ActionButtonsRow(
-                        onAddClick = onAddClick, onUndoClick = onUndoClick, onMenuClick = onMenuClick,
-                        customHeight = buttonHeight
-                    )
-                }
+                ActionButtonsRow(
+                    onAddClick = onAddClick, onUndoClick = onUndoClick, onMenuClick = onMenuClick,
+                    customHeight = buttonHeight
+                )
             }
         }
     }
@@ -178,7 +175,7 @@ fun HorizontalLayout(
         // --- COLONNA SINISTRA: I Punteggi ---
         Column(
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            verticalArrangement = Arrangement.Center, // Rende il gruppo nomi/punti/corone più compatto
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ){
             WinnerBannerRow(puntiVoi = voi.punti, puntiNoi = noi.punti, customIconSize = iconSize)
@@ -208,7 +205,7 @@ fun HorizontalLayout(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false) // ✨ SI ADATTA ALLO SPAZIO SENZA COPRIRE I TASTI ✨
+                    .weight(1f, fill = false)
                     .padding(vertical = 6.dp),
                 shape = getDynamicRadius(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -226,13 +223,11 @@ fun HorizontalLayout(
                         customFontSize = maraffaFontSize, customHeight = insertHeight
                     )
 
-                    val screenHeight = LocalConfiguration.current.screenHeightDp
-                    if (screenHeight > 400) {
-                        CardImageRow(
-                            modifier = Modifier.heightIn(max = imageHeight),
-                            customHeight = imageHeight
-                        )
-                    }
+                    // ✨ L'IMMAGINE ORA SI RIDIMENSIONA SE LO SPAZIO SCARSEGGIA ✨
+                    CardImageRow(
+                        modifier = Modifier.weight(1f, fill = false),
+                        customHeight = imageHeight
+                    )
                 }
             }
 
