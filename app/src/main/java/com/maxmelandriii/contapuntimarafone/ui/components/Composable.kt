@@ -36,12 +36,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.edit
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.maxmelandriii.contapuntimarafone.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 import nl.dionsegijn.konfetti.compose.KonfettiView
 import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.Position
@@ -465,7 +467,7 @@ fun PopupVictory(
                                 context.startActivity(shareIntent)
                             },
                             shape = getDynamicRadius(false),
-                            border = ButtonDefaults.outlinedButtonBorder.copy(width = 2.dp)
+                            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(width = 2.dp)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))

@@ -1,5 +1,5 @@
 [versions]
-agp = "8.7.3"
+agp = "8.13.2"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.28"
 coreKtx = "1.15.0"
@@ -9,8 +9,8 @@ espressoCore = "3.6.1"
 lifecycle = "2.8.7"
 activityCompose = "1.9.3"
 composeBom = "2024.11.00"
-room = "2.7.0-alpha11"
-androidxFragment = "1.8.5"
+room = "2.8.5"
+androidxFragment = "1.9.0"
 konfetti = "2.0.5"
 splashscreen = "1.2.0"
 

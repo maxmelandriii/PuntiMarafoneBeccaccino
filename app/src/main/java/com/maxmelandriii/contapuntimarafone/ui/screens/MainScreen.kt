@@ -1,15 +1,19 @@
 package com.maxmelandriii.contapuntimarafone.ui.screens
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Dp
@@ -51,10 +55,21 @@ fun VerticalLayout(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val density = LocalDensity.current
     val isKeyboardOpen = WindowInsets.isImeVisible
 
+    // ✨ LOGICA PER "CONGELARE" L'ALTEZZA DELL'IMMAGINE ED EVITARE LAG ✨
+    var measuredImageHeight by remember { mutableStateOf(0.dp) }
+    val animatedImageHeight by animateDpAsState(
+        targetValue = if (isKeyboardOpen && !isTablet) 0.dp else if (measuredImageHeight > 0.dp) measuredImageHeight else imageHeight,
+        animationSpec = tween(durationMillis = 300),
+        label = "ImageHeightAnimation"
+    )
+
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
@@ -123,13 +138,17 @@ fun VerticalLayout(
                         customHeight = insertHeight
                     )
 
-                    // ✨ L'IMMAGINE ORA SI RIDIMENSIONA SE LO SPAZIO SCARSEGGIA ✨
-                    if (!isKeyboardOpen || isTablet) {
-                        CardImageRow(
-                            modifier = Modifier.weight(1f, fill = false),
-                            customHeight = imageHeight
-                        )
-                    }
+                    // ✨ L'IMMAGINE ORA SI RIDIMENSIONA CON ANIMAZIONE FLUIDA ✨
+                    CardImageRow(
+                        modifier = Modifier
+                            .height(animatedImageHeight)
+                            .onGloballyPositioned { coords ->
+                                if (measuredImageHeight == 0.dp && !isKeyboardOpen) {
+                                    measuredImageHeight = with(density) { coords.size.height.toDp() }
+                                }
+                            },
+                        customHeight = imageHeight
+                    )
                 }
             }
 
@@ -161,6 +180,7 @@ fun VerticalLayout(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HorizontalLayout(
     innerPadding: PaddingValues,
@@ -191,13 +211,16 @@ fun HorizontalLayout(
     imageHeight: Dp = if (isTablet) 400.dp else 290.dp,
     buttonHeight: Dp = if (isTablet) 90.dp else 80.dp
 ) {
+    val isKeyboardOpen = WindowInsets.isImeVisible
+
     Row(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .widthIn(max = 1000.dp)
             .padding(
                 top = 16.dp,
-                bottom = 16.dp,
+                bottom = if (isKeyboardOpen) 0.dp else 16.dp,
                 start = 24.dp,
                 end = 24.dp
             ),
@@ -232,7 +255,7 @@ fun HorizontalLayout(
                 .fillMaxHeight()
                 .imePadding()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = if (isKeyboardOpen) Arrangement.Top else Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             BannerPubblicitario()
@@ -269,7 +292,12 @@ fun HorizontalLayout(
 
             // --- BOX PULSANTI (FISSO IN FONDO) ---
             Card(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = 6.dp,
+                        bottom = if (isKeyboardOpen) 0.dp else 6.dp
+                    ),
                 shape = getDynamicRadius(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)

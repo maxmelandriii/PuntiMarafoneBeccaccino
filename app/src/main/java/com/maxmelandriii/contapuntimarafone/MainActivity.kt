@@ -53,18 +53,20 @@ class MainViewModelFactory(private val dao: PartitaDao) : ViewModelProvider.Fact
 
 class MainActivity : ComponentActivity() {
 
+    private lateinit var viewModel: MainViewModel
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         MobileAds.initialize(this) {}
 
+        viewModel = ViewModelProvider(this, MainViewModelFactory(db.partitaDao()))[MainViewModel::class.java]
+        handleIntent(intent)
+
         enableEdgeToEdge()
 
         setContent {
-            val viewModel: MainViewModel =
-                viewModel(factory = MainViewModelFactory(db.partitaDao()))
-
             val windowSizeClass = calculateWindowSizeClass(this)
             val configuration = LocalConfiguration.current
             val isCompact = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
@@ -92,9 +94,7 @@ class MainActivity : ComponentActivity() {
                         contentWindowInsets = WindowInsets.systemBars
                     ) { innerPadding ->
                         Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding),
+                            modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
                             if (isLandscape && !isCompact) {
@@ -107,10 +107,10 @@ class MainActivity : ComponentActivity() {
                                     isMaraffaNoi = viewModel.isMaraffaNoi,
                                     isMaraffaVoi = viewModel.isMaraffaVoi,
                                     onNomeNoiChange = {
-                                        viewModel.updateNomeSquadra(it, true)
+                                        viewModel.updateNomeSquadra(it, isNoi = true)
                                     },
                                     onNomeVoiChange = {
-                                        viewModel.updateNomeSquadra(it, false)
+                                        viewModel.updateNomeSquadra(it, isNoi = false)
                                     },
                                     onPuntiNoiChange = { viewModel.handlePuntiChange(it, true) },
                                     onPuntiVoiChange = { viewModel.handlePuntiChange(it, false) },
@@ -133,10 +133,10 @@ class MainActivity : ComponentActivity() {
                                     isMaraffaNoi = viewModel.isMaraffaNoi,
                                     isMaraffaVoi = viewModel.isMaraffaVoi,
                                     onNomeNoiChange = {
-                                        viewModel.updateNomeSquadra(it, true)
+                                        viewModel.updateNomeSquadra(it, isNoi = true)
                                     },
                                     onNomeVoiChange = {
-                                        viewModel.updateNomeSquadra(it, false)
+                                        viewModel.updateNomeSquadra(it, isNoi = false)
                                     },
                                     onPuntiNoiChange = { viewModel.handlePuntiChange(it, true) },
                                     onPuntiVoiChange = { viewModel.handlePuntiChange(it, false) },
@@ -160,11 +160,11 @@ class MainActivity : ComponentActivity() {
                                     val intent = Intent(this@MainActivity, History::class.java)
                                     startActivity(intent)
                                 },
-                                vittoriaSoglia = viewModel.vittoriaSoglia,
-                                onVittoriaSogliaChange = {
-                                    viewModel.vittoriaSoglia = it; viewModel.salvaStatoInDB()
-                                }
-                            )
+                                vittoriaSoglia = viewModel.vittoriaSoglia
+                            ) {
+                                viewModel.vittoriaSoglia = it
+                                viewModel.salvaStatoInDB()
+                            }
 
                             PopupChangePoint(
                                 showPopup = viewModel.mostraPopup,
@@ -198,6 +198,20 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        val idPartita = intent.getIntExtra("ID_PARTITA_RIPRENDI", -1)
+        if (idPartita != -1) {
+            viewModel.caricaPartita(idPartita)
+            intent.removeExtra("ID_PARTITA_RIPRENDI")
         }
     }
 }

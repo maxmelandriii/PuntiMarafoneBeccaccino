@@ -29,7 +29,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.screens.History" android:exported="false"/>
+        <activity
+            android:name=".ui.screens.History"
+            android:exported="false"
+            android:theme="@style/Theme.ContaPuntiMarafone" />
     </application>
 
     <queries>

@@ -117,6 +117,29 @@ class MainViewModel(private val dao: PartitaDao) : ViewModel() {
         puntiInseritiNoi = ""; puntiInseritiVoi = ""
     }
 
+    fun caricaPartita(id: Int) {
+        viewModelScope.launch {
+            val partita = dao.getPartitaById(id)
+            partita?.let {
+                idPartitaAttuale = it.id
+                noi.setPoint(it.puntiNoi)
+                voi.setPoint(it.puntiVoi)
+                noi.nomeSquad = it.nomeNoi
+                voi.nomeSquad = it.nomeVoi
+                vittoriaSoglia = it.sogliaVittoria
+                continuaOltreSoglia = false
+                mostraPopupVittoria = false
+                
+                // Aggiorna anche le preferenze per coerenza
+                prefs.edit().apply {
+                    putString("nomeNoi", it.nomeNoi)
+                    putString("nomeVoi", it.nomeVoi)
+                    apply()
+                }
+            }
+        }
+    }
+
     fun salvaStatoInDB(forzaChiusura: Boolean = false) {
         val pNoi = noi.punti
         val pVoi = voi.punti

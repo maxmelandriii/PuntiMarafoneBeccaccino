@@ -14,7 +14,7 @@ class MarafoneApplication : Application() {
         database = Room.databaseBuilder(
                 applicationContext,
                 AppDatabase::class.java, "marafone-db"
-            ).fallbackToDestructiveMigration(false).build()
+            ).fallbackToDestructiveMigration(true).build()
     }
 
     companion object {
