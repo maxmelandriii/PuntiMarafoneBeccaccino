@@ -1,7 +1,9 @@
 package com.maxmelandriii.contapuntimarafone.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,13 +79,20 @@ fun RowScope.SquadScoreInputField(
     value: String,
     onValueChange: (String) -> Unit,
     customFontSize: Int,
-    customHeight: Dp // ✨ ALTEZZA DINAMICA AGGIUNTA ✨
+    customHeight: Dp
 ) {
+    val isDark = isSystemInDarkTheme()
+    val innerBgColor = if (isDark) {
+        Color.White.copy(alpha = 0.12f)
+    } else {
+        Color.White.copy(alpha = 0.45f)
+    }
+
     Box(
         modifier = Modifier
             .weight(1f)
-            .height(customHeight) // ✨ APPLICATA L'ALTEZZA ✨
-            .background(MaterialTheme.colorScheme.surface, getDynamicRadius(false))
+            .height(customHeight)
+            .background(innerBgColor, getDynamicRadius(false))
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -92,7 +103,6 @@ fun RowScope.SquadScoreInputField(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
             decorationBox = { innerTextField ->
-                // ✨ FIX DELLA BOSS: Tutto sigillato nello stesso Box per una griglia perfetta ✨
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
                     if (value.isEmpty()) {
                         Text(
@@ -118,15 +128,23 @@ fun RowScope.SquadMaraffaSwitch(
     onCheckedChange: (Boolean) -> Unit,
     onLongPress: () -> Unit,
     customFontSize: Int,
-    customHeight: Dp // ✨ ALTEZZA DINAMICA AGGIUNTA ✨
+    customHeight: Dp
 ) {
+    val isDark = isSystemInDarkTheme()
     val smallRadius = getDynamicRadius(false)
+    val innerBgColor = if (isDark) {
+        Color.White.copy(alpha = 0.12f)
+    } else {
+        Color.White.copy(alpha = 0.45f)
+    }
+
     Card(
         modifier = Modifier
             .weight(1f)
-            .height(customHeight), // ✨ APPLICATA L'ALTEZZA ✨
+            .height(customHeight),
         shape = smallRadius,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = innerBgColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),

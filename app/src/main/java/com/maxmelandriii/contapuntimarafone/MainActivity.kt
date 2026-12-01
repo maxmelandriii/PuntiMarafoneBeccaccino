@@ -3,10 +3,14 @@ package com.maxmelandriii.contapuntimarafone
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -22,7 +26,9 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.ViewModel
@@ -93,62 +99,80 @@ class MainActivity : ComponentActivity() {
                         containerColor = Color.Transparent,
                         contentWindowInsets = WindowInsets.systemBars
                     ) { innerPadding ->
+                        val isPopupOpen = viewModel.mostraMenuSheet || viewModel.mostraPopup || viewModel.mostraPopupVittoria
+                        val animatedBlurRadius by animateDpAsState(
+                            targetValue = if (isPopupOpen) 20.dp else 0.dp,
+                            animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+                            label = "BackdropBlurAnimation"
+                        )
+
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isLandscape && !isCompact) {
-                                HorizontalLayout(
-                                    innerPadding = innerPadding,
-                                    noi = viewModel.noi,
-                                    voi = viewModel.voi,
-                                    puntiInseritiNoi = viewModel.puntiInseritiNoi,
-                                    puntiInseritiVoi = viewModel.puntiInseritiVoi,
-                                    isMaraffaNoi = viewModel.isMaraffaNoi,
-                                    isMaraffaVoi = viewModel.isMaraffaVoi,
-                                    onNomeNoiChange = {
-                                        viewModel.updateNomeSquadra(it, isNoi = true)
-                                    },
-                                    onNomeVoiChange = {
-                                        viewModel.updateNomeSquadra(it, isNoi = false)
-                                    },
-                                    onPuntiNoiChange = { viewModel.handlePuntiChange(it, true) },
-                                    onPuntiVoiChange = { viewModel.handlePuntiChange(it, false) },
-                                    onMaraffaNoiChange = { viewModel.isMaraffaNoi = it },
-                                    onMaraffaVoiChange = { viewModel.isMaraffaVoi = it },
-                                    onAddClick = { viewModel.addPoints() },
-                                    onUndoClick = { viewModel.undo() },
-                                    onMenuClick = { viewModel.mostraMenuSheet = true },
-                                    isTablet = !isCompact,
-                                    fireNoi = viewModel.lastIncrementWas11Noi,
-                                    fireVoi = viewModel.lastIncrementWas11Voi
-                                )
-                            } else {
-                                VerticalLayout(
-                                    innerPadding = innerPadding,
-                                    noi = viewModel.noi,
-                                    voi = viewModel.voi,
-                                    puntiInseritiNoi = viewModel.puntiInseritiNoi,
-                                    puntiInseritiVoi = viewModel.puntiInseritiVoi,
-                                    isMaraffaNoi = viewModel.isMaraffaNoi,
-                                    isMaraffaVoi = viewModel.isMaraffaVoi,
-                                    onNomeNoiChange = {
-                                        viewModel.updateNomeSquadra(it, isNoi = true)
-                                    },
-                                    onNomeVoiChange = {
-                                        viewModel.updateNomeSquadra(it, isNoi = false)
-                                    },
-                                    onPuntiNoiChange = { viewModel.handlePuntiChange(it, true) },
-                                    onPuntiVoiChange = { viewModel.handlePuntiChange(it, false) },
-                                    onMaraffaNoiChange = { viewModel.isMaraffaNoi = it },
-                                    onMaraffaVoiChange = { viewModel.isMaraffaVoi = it },
-                                    onAddClick = { viewModel.addPoints() },
-                                    onUndoClick = { viewModel.undo() },
-                                    onMenuClick = { viewModel.mostraMenuSheet = true },
-                                    isTablet = !isCompact,
-                                    fireNoi = viewModel.lastIncrementWas11Noi,
-                                    fireVoi = viewModel.lastIncrementWas11Voi
-                                )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .then(
+                                        if (animatedBlurRadius > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                            Modifier.blur(animatedBlurRadius)
+                                        } else Modifier
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isLandscape && !isCompact) {
+                                    HorizontalLayout(
+                                        innerPadding = innerPadding,
+                                        noi = viewModel.noi,
+                                        voi = viewModel.voi,
+                                        puntiInseritiNoi = viewModel.puntiInseritiNoi,
+                                        puntiInseritiVoi = viewModel.puntiInseritiVoi,
+                                        isMaraffaNoi = viewModel.isMaraffaNoi,
+                                        isMaraffaVoi = viewModel.isMaraffaVoi,
+                                        onNomeNoiChange = {
+                                            viewModel.updateNomeSquadra(it, isNoi = true)
+                                        },
+                                        onNomeVoiChange = {
+                                            viewModel.updateNomeSquadra(it, isNoi = false)
+                                        },
+                                        onPuntiNoiChange = { viewModel.handlePuntiChange(it, true) },
+                                        onPuntiVoiChange = { viewModel.handlePuntiChange(it, false) },
+                                        onMaraffaNoiChange = { viewModel.isMaraffaNoi = it },
+                                        onMaraffaVoiChange = { viewModel.isMaraffaVoi = it },
+                                        onAddClick = { viewModel.addPoints() },
+                                        onUndoClick = { viewModel.undo() },
+                                        onMenuClick = { viewModel.mostraMenuSheet = true },
+                                        isTablet = !isCompact,
+                                        fireNoi = viewModel.lastIncrementWas11Noi,
+                                        fireVoi = viewModel.lastIncrementWas11Voi
+                                    )
+                                } else {
+                                    VerticalLayout(
+                                        innerPadding = innerPadding,
+                                        noi = viewModel.noi,
+                                        voi = viewModel.voi,
+                                        puntiInseritiNoi = viewModel.puntiInseritiNoi,
+                                        puntiInseritiVoi = viewModel.puntiInseritiVoi,
+                                        isMaraffaNoi = viewModel.isMaraffaNoi,
+                                        isMaraffaVoi = viewModel.isMaraffaVoi,
+                                        onNomeNoiChange = {
+                                            viewModel.updateNomeSquadra(it, isNoi = true)
+                                        },
+                                        onNomeVoiChange = {
+                                            viewModel.updateNomeSquadra(it, isNoi = false)
+                                        },
+                                        onPuntiNoiChange = { viewModel.handlePuntiChange(it, true) },
+                                        onPuntiVoiChange = { viewModel.handlePuntiChange(it, false) },
+                                        onMaraffaNoiChange = { viewModel.isMaraffaNoi = it },
+                                        onMaraffaVoiChange = { viewModel.isMaraffaVoi = it },
+                                        onAddClick = { viewModel.addPoints() },
+                                        onUndoClick = { viewModel.undo() },
+                                        onMenuClick = { viewModel.mostraMenuSheet = true },
+                                        isTablet = !isCompact,
+                                        fireNoi = viewModel.lastIncrementWas11Noi,
+                                        fireVoi = viewModel.lastIncrementWas11Voi
+                                    )
+                                }
                             }
 
                             MenuPartita(

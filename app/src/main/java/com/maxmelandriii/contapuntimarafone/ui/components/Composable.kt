@@ -2,13 +2,16 @@ package com.maxmelandriii.contapuntimarafone.ui.components
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +25,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -88,6 +94,7 @@ fun MenuPartita(
             onDismissRequest = onDismiss,
             sheetState = sheetState,
             shape = getDynamicRadius(),
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
             dragHandle = { BottomSheetDefaults.DragHandle() }
         ) {
             Column(
@@ -283,7 +290,7 @@ fun PopupChangePoint(
     if (showPopup) {
         AlertDialog(
             shape = getDynamicRadius(),
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
             onDismissRequest = onDismiss,
             title = {
                 Text(text = "Modifica Punteggio", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -418,7 +425,7 @@ fun PopupVictory(
 
             AlertDialog(
                 shape = getDynamicRadius(),
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
                 onDismissRequest = onDismiss,
                 title = {
                     Row(
@@ -572,6 +579,115 @@ fun NameBarRow(
             customFontSize = customFontSize
         )
 
+    }
+}
+
+// ✨ SFONDO AMBIENTE CON 4 PUNTI LUCE CHE RIEMPIONO LO SCHERMO CON I COLORI DEL TEMA ✨
+@Composable
+fun AmbientLightBackground(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val isDark = isSystemInDarkTheme()
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    val surfaceColor = MaterialTheme.colorScheme.surface
+
+    val bgBaseColor = if (isDark) surfaceColor else MaterialTheme.colorScheme.background
+
+    // Intensità vibrante e ben distribuita su tutto lo schermo
+    val a1 = if (isDark) 0.38f else 0.55f
+    val a2 = if (isDark) 0.35f else 0.50f
+    val a3 = if (isDark) 0.38f else 0.55f
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(bgBaseColor)
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        Modifier.blur(100.dp)
+                    } else Modifier
+                )
+        ) {
+            val w = size.width
+            val h = size.height
+
+            // 1. PUNTO LUCE IN ALTO A DESTRA (PRIMARY)
+            val c1 = Offset(x = w * 0.80f, y = h * 0.15f)
+            val r1 = w * 0.75f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        primaryColor.copy(alpha = a1),
+                        primaryColor.copy(alpha = a1 * 0.40f),
+                        Color.Transparent
+                    ),
+                    center = c1,
+                    radius = r1
+                ),
+                center = c1,
+                radius = r1
+            )
+
+            // 2. PUNTO LUCE CENTRO-SINISTRA (TERTIARY)
+            val c2 = Offset(x = w * 0.15f, y = h * 0.38f)
+            val r2 = w * 0.70f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        tertiaryColor.copy(alpha = a2),
+                        tertiaryColor.copy(alpha = a2 * 0.40f),
+                        Color.Transparent
+                    ),
+                    center = c2,
+                    radius = r2
+                ),
+                center = c2,
+                radius = r2
+            )
+
+            // 3. PUNTO LUCE CENTRO-DESTRO (SECONDARY)
+            val c3 = Offset(x = w * 0.85f, y = h * 0.60f)
+            val r3 = w * 0.70f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        secondaryColor.copy(alpha = a3),
+                        secondaryColor.copy(alpha = a3 * 0.40f),
+                        Color.Transparent
+                    ),
+                    center = c3,
+                    radius = r3
+                ),
+                center = c3,
+                radius = r3
+            )
+
+            // 4. PUNTO LUCE IN BASSO AL CENTRO (PRIMARY)
+            val c4 = Offset(x = w * 0.50f, y = h * 0.88f)
+            val r4 = w * 0.75f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        primaryColor.copy(alpha = a1 * 0.9f),
+                        primaryColor.copy(alpha = a1 * 0.35f),
+                        Color.Transparent
+                    ),
+                    center = c4,
+                    radius = r4
+                ),
+                center = c4,
+                radius = r4
+            )
+        }
+
+        content()
     }
 }
 
@@ -808,7 +924,7 @@ fun ActionButtonsRow(onAddClick: () -> Unit, onUndoClick: () -> Unit, onMenuClic
                 containerColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 contentColor = MaterialTheme.colorScheme.surfaceVariant
             ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
         ) {
             Icon(Icons.Filled.Menu, "Menu", modifier = Modifier.size(28.dp))
         }
@@ -821,7 +937,7 @@ fun ActionButtonsRow(onAddClick: () -> Unit, onUndoClick: () -> Unit, onMenuClic
                 containerColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 contentColor = MaterialTheme.colorScheme.surfaceVariant
             ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
         ) {
             Icon(imageVector = Icons.AutoMirrored.Filled.Undo, contentDescription = "Annulla", modifier = Modifier.size(ButtonDefaults.IconSize))
         }
@@ -837,7 +953,7 @@ fun ActionButtonsRow(onAddClick: () -> Unit, onUndoClick: () -> Unit, onMenuClic
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = "Icona Aggiungi", modifier = Modifier.size(ButtonDefaults.IconSize))
         }
